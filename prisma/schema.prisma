@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String?   @unique
+  sessions  Session[]
+  files     File[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Session {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
+  title     String        @default("New Problem")
+  messages  Message[]
+  equations Equation[]
+  variables Variable[]
+  files     SessionFile[]
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([updatedAt])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String // "user" | "assistant" | "system"
+  content   String // Original content with $$...$$ intact
+  chatText  String // Processed text with [Equation N] references
+  hasImage  Boolean  @default(false)
+  hasFile   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model Equation {
+  id        String   @id @default(uuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  number    Int // Display number (1, 2, 3...)
+  latex     String // Raw LaTeX content
+  label     String? // Optional tag like "entropy"
+  sourceMsg String? // Message ID that introduced this equation
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+  @@index([number])
+}
+
+model Variable {
+  id         String   @id @default(uuid())
+  sessionId  String
+  session    Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  symbol     String // e.g., "S", "β", "Z"
+  name       String // e.g., "Entropy", "Inverse temperature"
+  expression String // LaTeX expression
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([sessionId, symbol])
+  @@index([sessionId])
+}
+
+model File {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  openaiFileId String // File ID from OpenAI API
+  filename     String
+  mimeType     String
+  size         Int
+  sessions     SessionFile[]
+  createdAt    DateTime      @default(now())
+
+  @@index([userId])
+  @@index([openaiFileId])
+}
+
+model SessionFile {
+  id        String   @id @default(uuid())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  fileId    String
+  file      File     @relation(fields: [fileId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, fileId])
+}

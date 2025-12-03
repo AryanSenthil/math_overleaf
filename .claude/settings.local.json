@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p:*)",
+      "Bash(npx prisma migrate:*)",
+      "Bash(npx prisma dev)",
+      "Bash(npx prisma generate:*)",
+      "Bash(npm run dev:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker inspect:*)",
+      "Bash(del \"C:\\Users\\aryan\\Documents\\math-solver-pro\\prisma.config.ts\")",
+      "Bash(npm uninstall:*)",
+      "Bash(npm install:*)",
+      "Bash(cat:*)",
+      "Bash(findstr:*)",
+      "Bash(DATABASE_URL=\"postgresql://postgres:postgres@localhost:5432/mathsolver\" npx prisma migrate dev:*)",
+      "Bash(DATABASE_URL=\"postgresql://postgres:postgres@localhost:5432/mathsolver\" npm run dev:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run client:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vite build)",
+      "mcp__ide__getDiagnostics",
+      "Bash(start chrome http://localhost:5173)",
+      "Bash(pip install:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
